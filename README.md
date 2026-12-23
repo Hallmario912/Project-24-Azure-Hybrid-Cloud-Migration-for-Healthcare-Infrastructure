@@ -4,7 +4,7 @@
 
 Terraform configuration for a synthetic patient-record retrieval lab in West US 3. The simulated site connects to an Azure hub and two spokes through a site-to-site VPN. Application and SQL traffic use private paths and Azure Firewall inspection.
 
-This is an infrastructure lab project. It contains no real patient data and makes no HIPAA compliance claim. Accepted Checkov findings are documented inline.
+This is an infrastructure lab project. It contains no real patient data and makes no HIPAA compliance claim. Five Checkov findings remain pending acceptance in the [security risk register](docs/security-risk-register.md).
 
 **Status:** Infrastructure deployed, partially validated, and fully torn down on December 22, 2026 (local time). Hybrid DNS remained unresolved; end-to-end application migration and cutover are not claimed as successful.
 
@@ -38,45 +38,17 @@ Resources were destroyed in dependency-aware stages: encryption and audit depend
 
 The supporting documents below retain earlier design and predeployment records; where they describe pending deployment or older configuration choices, this README records the later observed outcome. Cost scenarios in the FinOps document are estimates, not final billed charges.
 
-## Deployment and validation evidence
+## What the network tests showed
 
-Nine original lab captures from December 22, 2026, in chronological filename order. Individual screenshot contents and privacy have not been independently verified; the images supplement the written test outcomes rather than certify every acceptance gate.
+The [site-to-site tunnel](docs/troubleshooting-log.md#what-the-tunnel-counters-established) was established and carried traffic in both directions.
 
-### Capture 1 — 17:32:02
+![IPsec counters show one inbound and eight outbound packets](docs/screenshots/strongswan-counters.png)
 
-![Lab evidence capture 1](docs/screenshots/Screenshot%202026-12-22%20173202.png)
+The [Azure app VM resolved the SQL hostname](docs/validation-checklist.md#sql-private-endpoint) to its private endpoint. The [laptop resolver test](docs/troubleshooting-log.md#why-vault-access-worked-while-dns-failed) failed over point-to-site VPN, leaving hybrid DNS unresolved.
 
-### Capture 2 — 17:32:51
+![Azure app VM resolved the SQL hostname to 10.24.48.10](docs/screenshots/sql-private-resolution.png)
 
-![Lab evidence capture 2](docs/screenshots/Screenshot%202026-12-22%20173251.png)
-
-### Capture 3 — 18:43:45
-
-![Lab evidence capture 3](docs/screenshots/Screenshot%202026-12-22%20184345.png)
-
-### Capture 4 — 18:46:45
-
-![Lab evidence capture 4](docs/screenshots/Screenshot%202026-12-22%20184645.png)
-
-### Capture 5 — 18:48:17
-
-![Lab evidence capture 5](docs/screenshots/Screenshot%202026-12-22%20184817.png)
-
-### Capture 6 — 18:50:42
-
-![Lab evidence capture 6](docs/screenshots/Screenshot%202026-12-22%20185042.png)
-
-### Capture 7 — 18:51:41
-
-![Lab evidence capture 7](docs/screenshots/Screenshot%202026-12-22%20185141.png)
-
-### Capture 8 — 18:52:22
-
-![Lab evidence capture 8](docs/screenshots/Screenshot%202026-12-22%20185222.png)
-
-### Capture 9 — 18:53:23
-
-![Lab evidence capture 9](docs/screenshots/Screenshot%202026-12-22%20185323.png)
+[Browse all nine captures and their interpretations](docs/screenshots/README.md)
 
 ## Supporting documentation
 

@@ -5,6 +5,12 @@
 Deployment proceeded in stages after regional preflight and local validation. Private Key Vault access over P2S was reachable on TCP 443, but the resolver inbound endpoint timed out. A temporary hosts entry allowed vault hostname access; HTTP 401 demonstrated endpoint reachability, not authorization. The S2S tunnel established with traffic counters, but DNS remained unresolved. End-to-end migration was not verified. The environment was then destroyed in dependency-aware stages. See [troubleshooting](troubleshooting-log.md), [validation](validation-checklist.md) and [cleanup](cleanup.md). The instructions below are a reproducible design/runbook, not evidence that every step completed.
 
 
+### Hub firewall deployment
+
+Azure CLI reported that `p24-afw-hub` provisioned successfully on the Premium tier. Its private address was `10.24.16.68`. Compare that address with the next hop in effective routes when checking whether traffic crosses the firewall. The [policy check](security-risk-register.md#firewall-policy-and-disk-encryption) records the inspection mode separately.
+
+![Premium firewall provisioned at 10.24.16.68](screenshots/firewall-premium.png)
+
 ## Local validation
 
 Use PowerShell 7, Terraform, Checkov, Gitleaks and Git. Infracost needs a pricing API credential. The commands below run without Azure sign-in.

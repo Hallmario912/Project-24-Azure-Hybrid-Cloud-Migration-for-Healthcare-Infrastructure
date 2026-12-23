@@ -5,6 +5,18 @@
 The S2S tunnel established with bidirectional counters, and private Key Vault HTTPS reachability was observed. These are partial connectivity results, not proof of all compensating controls. Firewall Premium/IDPS Deny and customer-managed encryption were part of the approved configuration; complete runtime control testing and explicit risk acceptance are not established. The five findings below retain PENDING acceptance. No paid Defender plans were returned after teardown. The final staged Git scan found zero leaks; screenshots were not covered by that scan.
 
 
+### Firewall policy and disk encryption
+
+The deployed Premium policy reported **IDPS Deny** and a successful provisioning state. Confirming enforcement would require a matching traffic event and a deny log.
+
+![Premium firewall policy shows IDPS in Deny mode](screenshots/firewall-idps-deny.png)
+
+The disk inventory distinguishes the SQL data and log disks from the four OS disks. Only the two SQL workload disks reported customer-managed keys. The OS disks reported platform-managed keys. This inventory does not establish key rotation or recovery behavior.
+
+![SQL data and log disks use customer-managed keys and OS disks use platform-managed keys](screenshots/disk-encryption.png)
+
+### Checkov findings
+
 Scope covers five Checkov findings. Controls are implemented as local Terraform and guest configuration. Runtime verification and acceptance remain pending.
 
 | Checkov rule | Affected resource | Finding | Business and technical justification | Compensating controls | Residual risk | Verification | Acceptance |

@@ -15,6 +15,18 @@
 | Teardown | Verified empty Terraform state and absent resource group |
 | Final billing | Pending reconciliation |
 
+### SQL private endpoint
+
+From the Azure app VM, the TCP probe targeted `10.24.48.10:1433`. The capture ends at stdout before either CONNECTED or FAILED appears. **TCP connectivity remains unverified.**
+
+![App VM started a TCP 1433 probe with no visible verdict](screenshots/sql-1433-probe.png)
+
+The subsequent `getent hosts` check returned the SQL Private Link name and the expected address, `10.24.48.10`. **Name resolution passed on this VM.** The [laptop resolver check](troubleshooting-log.md#why-vault-access-worked-while-dns-failed) followed a separate path. SQL login and record retrieval still require their own tests.
+
+![Azure app VM resolved the SQL hostname to 10.24.48.10](screenshots/sql-private-resolution.png)
+
+## Predeployment checks
+
 The predeployment table below is historical; scanner counts refer to the recorded checkpoint, not a new final scan.
 
 
