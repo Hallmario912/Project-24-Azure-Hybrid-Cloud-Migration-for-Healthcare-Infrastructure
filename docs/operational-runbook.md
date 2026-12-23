@@ -1,5 +1,10 @@
 # Operational runbook
 
+## Runtime lessons from this deployment
+
+A resolver showing Connected/Succeeded and an expected P2S route did not establish working DNS: queries timed out and the resolver metric showed 0 QPS. Test DNS separately from transport. Private Key Vault TCP 443 and HTTP 401 were observed; a temporary hosts entry was a scoped workaround, not a permanent DNS solution. Before another deployment, verify UDP and TCP DNS paths, effective rules, forwarding and query metrics before dependent provisioning. An established S2S tunnel with bidirectional counters does not prove workload connectivity. During teardown, review unsupported ARM child DELETE operations and verify parent deletion before declaring cleanup complete.
+
+
 ## Disk key and audit archive
 
 Before an authorized CMK operation, confirm the runner can reach the vault privately by name, its identity matches the approved key operator, both the new key and planned expiry are valid, and the DES identity has wrap/unwrap on that key. Confirm the Azure Disk Storage trusted-service key path and allow time for propagation. Validate actual disk encryption and a rotation before using this configuration for recovery. Keep old versions enabled until every dependent disk and snapshot shows the new key. On key access failure inspect vault network policy, identity role and key health first. Restore access to the required version or recover the soft-deleted object before changing dependent disks.
