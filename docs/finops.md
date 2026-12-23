@@ -1,5 +1,20 @@
 # FinOps | West US 3
 
+## Post-deployment reconciliation — December 22, 2026
+
+The $20 lab budget and the $16.26 / $25.21 / $38.65 forecasts for 3 / 5 / 8 usable hours are planning estimates, not actual charges. The continuous scenario of $3,269.10/month illustrates exposure if infrastructure remains provisioned. Earlier alternative estimates below are retained for comparison, not additive charges.
+
+| Reconciliation item | Result |
+|---|---|
+| Actual billed total | Pending posted Cost Management usage; no verified final amount available |
+| Budget variance | Pending actual billed total minus $20 |
+| Active lab infrastructure after teardown | None identified; Terraform state empty and lab resource group absent |
+| Paid Defender plans after teardown | None returned by subscription pricing check |
+| Expected ongoing active lab infrastructure cost | $0.00/hour based on observed inventory; not a billing guarantee |
+
+Reconcile actual usage by resource and meter after posting, including partial deployment, recovery, VPN/firewall/resolver provisioning and deletion time, SQL, storage and security charges. Do not equate usable lab time with billable lifetime. Delayed charges, retained recovery objects and unrelated subscription commitments remain unverified. See [cleanup](cleanup.md).
+
+
 ## Final approved configuration
 
 The two 32 GiB source SQL disks use E4 Standard SSD LRS. West US 3 retail returned **$2.40/disk-month** (meter `1162c2fb-07b6-56a9-a9f1-24adb134085a`) and **$0.002/10,000 billable transactions** (meter `ce957933-8287-4f8b-83ee-53a5cbe056d9`). The **$0.26 E4 additional-mount meter** applies to additional mounts of shared disks. These two disks are each attached to one VM. The estimate models 10,000 total billed transactions per usable hour across both disks, plus the existing 30-minute disk lifetime allowance. The existing Key Vault and DES operations allowance is already included in the comparison forecast. [Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices) · [Managed Disks pricing](https://azure.microsoft.com/en-us/pricing/details/managed-disks/)
