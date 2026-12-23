@@ -1,8 +1,13 @@
 # Project 24 architecture review
 
+## Post-deployment architecture outcome
+
+The design below records the intended hub-and-spoke architecture and its evolution. Infrastructure was deployed and later removed. P2S transport to the private Key Vault endpoint worked, and the S2S tunnel established with bidirectional counters. Hybrid DNS did not pass runtime validation: resolver queries timed out despite Connected/Succeeded status and expected routing. The hosts workaround did not repair DNS. End-to-end migration was not verified. See [runtime troubleshooting](troubleshooting-log.md) and [cleanup](cleanup.md).
+
+
 **Current local security design:** Firewall and policy are Premium with signature IDPS in Deny mode. Zone redundancy is enabled for the existing `BC_Gen5_2`, 2-vCore, 128 GB target. SQL audit uses restricted Blob storage and the existing workspace, and the SQL server permits outbound access to that exact Blob hostname. The audit CMK always uses the existing private Key Vault, which also supplies the separate DES key when the optional SQL disks are enabled. Azure SQL Defender and Express VA are server-scoped ARM resources. Ledger remains disabled pending compatibility evidence. See the [review corrections](final-review-remediation.md) for the scoped egress and private provisioning path.
 
-**Status:** Proposed for review. The workspace was empty and had no Git metadata. Azure preflight results supplied in the brief are the planning baseline. This review records design checks and future acceptance tests. The Terraform implementation, deployment, migration, and live traffic tests are pending separate authorization.
+**Historical planning status:** Proposed for review. The workspace was empty and had no Git metadata. Azure preflight results supplied in the brief are the planning baseline. This review records design checks and future acceptance tests. The Terraform implementation, deployment, migration, and live traffic tests are pending separate authorization.
 
 ## 1. Proposed repository structure
 
