@@ -1,5 +1,23 @@
 # Validation checklist
 
+## Actual runtime and publication gates
+
+| Gate | Observed result |
+|---|---|
+| Terraform validation | Passed |
+| P2S private Key Vault TCP 443 | Passed transport check; HTTP 401 observed |
+| Hybrid DNS | Failed; resolver timeout and 0 QPS, root cause unresolved |
+| S2S VPN | Established; bidirectional counters observed |
+| End-to-end migration/cutover/rollback | Not verified |
+| Complete security control acceptance | Not verified |
+| Staged Gitleaks scan | Passed, zero findings |
+| GitHub publication | Initial commit df961bf pushed to main |
+| Teardown | Verified empty Terraform state and absent resource group |
+| Final billing | Pending reconciliation |
+
+The predeployment table below is historical; scanner counts refer to the recorded checkpoint, not a new final scan.
+
+
 | Predeployment gate | Result |
 |---|---|
 | `terraform fmt -recursive` and `terraform fmt -check -recursive -diff` | Passed |
