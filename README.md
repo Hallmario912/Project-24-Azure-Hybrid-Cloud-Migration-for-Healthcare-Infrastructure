@@ -1,6 +1,6 @@
 # Project 24 | Azure hybrid healthcare lab
 
-![Project 24 diagram showing the simulated on-premises site, Azure hub and spokes, and site-to-site and point-to-site VPNs](docs/architecture-banner.png)
+![Project 24 diagram showing the simulated on-premises site, Azure hub and spokes, and site-to-site and point-to-site VPNs](docs/screenshots/JPEG%20image.jpeg)
 
 Terraform configuration for a simulated healthcare hybrid infrastructure lab in West US 3. The simulated site connects to an Azure hub and two spokes through a site-to-site VPN. Application and SQL traffic use private paths and Azure Firewall inspection.
 
