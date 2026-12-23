@@ -1,19 +1,40 @@
 # FinOps | West US 3
 
-## Post-deployment reconciliation — December 22, 2026
+## Post-deployment reconciliation — December 23, 2026
 
-The $20 lab budget and the $16.26 / $25.21 / $38.65 forecasts for 3 / 5 / 8 usable hours are planning estimates, not actual charges. The continuous scenario of $3,269.10/month illustrates exposure if infrastructure remains provisioned. Earlier alternative estimates below are retained for comparison, not additive charges.
+Source: Azure Cost Management export supplied December 23, 2026, filtered to the Project 24 resource group. All supplied USD cost rows are included, including zero-cost meters. This is posted usage to date, not a final invoice.
 
 | Reconciliation item | Result |
 |---|---|
-| Actual billed total | Pending posted Cost Management usage; no verified final amount available |
-| Budget variance | Pending actual billed total minus $20 |
+| Reported actual cost | **$11.54** |
+| Approved lab budget | $20.00 |
+| Budget variance (actual minus budget) | **−$8.46 (−42.30%)** |
+| Final approved 3-hour forecast | $16.24 |
+| Forecast variance (actual minus forecast) | −$4.70 (−28.94%) |
 | Active lab infrastructure after teardown | None identified; Terraform state empty and lab resource group absent |
 | Paid Defender plans after teardown | None returned by subscription pricing check |
 | Expected ongoing active lab infrastructure cost | $0.00/hour based on observed inventory; not a billing guarantee |
 
-Reconcile actual usage by resource and meter after posting, including partial deployment, recovery, VPN/firewall/resolver provisioning and deletion time, SQL, storage and security charges. Do not equate usable lab time with billable lifetime. Delayed charges, retained recovery objects and unrelated subscription commitments remain unverified. See [cleanup](cleanup.md).
+### Reported cost by service
 
+| Service | USD |
+|---|---:|
+| Azure Firewall Premium | 5.612347107 |
+| Azure SQL Database Business Critical | 2.829567957 |
+| Azure DNS (resolver, ruleset and private zones) | 1.467834236 |
+| Virtual Machines (four) | 0.825803164 |
+| VPN Gateway (VpnGw1AZ) | 0.593191667 |
+| Virtual Network (Private Link, public IPs and peering) | 0.123547302 |
+| Storage (managed disks and audit storage) | 0.087352492 |
+| Key Vault | 0.000267000 |
+| Bandwidth | 0.000000018 |
+| **Total (rounded to cents)** | **11.54** |
+
+Firewall deployment and processing were the largest cost drivers. SQL licensing, compute and storage totaled $2.83. The two DNS resolver endpoints and forwarding ruleset totaled $1.46 before private DNS zone charges. SQL Developer licensing, Defender for SQL trial, Premium IDPS deployment meter and Log Analytics ingestion showed zero charges in this export.
+
+The reported total is below the budget and the final approved 3-hour forecast, but actual usable time and individual resource lifetimes are not established by this export. The earlier $16.26 / $25.21 / $38.65 forecasts and $3,269.10/month scenario are retained below as historical estimates, not additive charges. The final approved E4 configuration supersedes those forecasts ($16.24 / $25.18 / $38.61 and $3,265.76/month).
+
+Final invoice reconciliation remains pending: delayed charges, retained recovery objects, unrelated subscription commitments, usage quantities and resource start/stop timestamps are not verified. Do not equate usable lab time with billable lifetime or infer variance causes without supporting evidence. See [cleanup](cleanup.md).
 
 ## Final approved configuration
 
@@ -60,7 +81,7 @@ The tables below this section preserve the previous Standard-firewall baseline. 
 
 Short-window totals keep the prior firewall setup/teardown allowance of 45 minutes and assume 30 minutes of extra lifetime for the other new fixed meters. They add 100 advanced vault operations, 100 audit writes, and 0.002 GB of one-time audit storage per usable hour, estimated for its initial month. A retained archive can continue billing after the lab ends. Existing SQL audit ingestion was already modeled in the baseline. No extra capacity units, optional alerts, hosted runners or archival export are assumed. The Key Vault endpoint and DNS zone are required by audit CMK even if the optional SQL disks are deferred. The DNS estimate includes both resolver endpoints at $180/month each and the forwarding ruleset at $2.50/month ($362.50/month together). These figures are estimates, not billing data.
 
-**Basis:** USD public consumption rates from the Azure Retail Prices API retrieved December 21, 2026. West US 3 meters take precedence, with Global meters for SQL licensing, Azure DNS, intra-region peering and Private Link. A 730-hour month normalizes monthly figures. Actual usage and subscription charges are unavailable. Keep discounts, taxes and invoice adjustments separate. [Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices)
+**Basis:** USD public consumption rates from the Azure Retail Prices API retrieved December 21, 2026. West US 3 meters take precedence, with Global meters for SQL licensing, Azure DNS, intra-region peering and Private Link. A 730-hour month normalizes monthly figures. Actual usage and subscription charges were unavailable at the time of this historical forecast. Keep discounts, taxes and invoice adjustments separate. [Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices)
 
 ## Fixed costs
 
@@ -117,4 +138,4 @@ Totals use unrounded values, so displayed rounded components may differ by one c
 
 The local Infracost CLI and pricing credential were unavailable. CI has an authorized default-branch manual estimation job. Capture its `--show-skipped` results to determine which resources are actually unsupported. The table supplies independent coverage for potential gaps including resolver endpoints and ruleset, Private Link processing, peering, firewall processing, SQL license and backup meters, Log Analytics ingestion, and retention. Apply an independent line only when the eventual report lacks the meter, and avoid counting it twice.
 
-After actual billing is posted, capture one row per resource ID and meter ID with owner, provisioned/start/stop timestamps, planned units, actual units, estimate, actual cost, and evidence. Compute dollar variance as actual minus estimate and percentage as variance divided by estimate. Mark percentage unavailable for a zero estimate. Separate confirmed causes backed by an invoice meter or timeline from suspected causes. [Infracost usage and pricing API](https://www.infracost.io/docs/integrations/infracost_api/)
+For final invoice reconciliation, capture one row per resource ID and meter ID with owner, provisioned/start/stop timestamps, planned units, actual units, estimate, actual cost, and evidence. Compute dollar variance as actual minus estimate and percentage as variance divided by estimate. Mark percentage unavailable for a zero estimate. Separate confirmed causes backed by an invoice meter or timeline from suspected causes. [Infracost usage and pricing API](https://www.infracost.io/docs/integrations/infracost_api/)
