@@ -1,5 +1,10 @@
 # Resource inventory
 
+## Final inventory reconciliation
+
+The table below is the design bill of materials, not a count of all Terraform instances. At teardown, 184 tracked instances were accounted for (183 direct destructions and one state removal for the SQL Defender child whose parent was subsequently deleted). Terraform state was empty and the lab resource group was absent. Only default Network Watchers remained in the subscription resource inventory. No active lab resources were identified. Recovery objects and separately created identity objects were not independently inventoried.
+
+
 All regional resources are in the P24 lab resource group in West US 3. Azure Private DNS is global. The [architecture review](architecture-review.md) contains addresses and allowed paths.
 
 | Planned items | Count | Purpose |
