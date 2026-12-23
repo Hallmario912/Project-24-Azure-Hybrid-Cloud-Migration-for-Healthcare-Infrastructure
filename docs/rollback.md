@@ -1,5 +1,10 @@
 # Migration and rollback
 
+## Actual migration disposition
+
+The infrastructure was deployed and subsequently destroyed. Hybrid DNS remained unresolved, so end-to-end migration acceptance, application cutover, data integrity comparison and migration rollback are not verified. The procedure below is the planned rehearsal, not an executed result. SQL network reachability alone is not evidence of a successful import. Infrastructure teardown is separately documented in [cleanup](cleanup.md).
+
+
 Use a synthetic database and the approved app build. Assess Azure SQL compatibility, especially SQL Agent, Windows logins, cross-database queries, linked servers, CLR, FILESTREAM, transactions and collation.
 
 1. Keep the source authoritative. Record the original DNS target and TTL, app version, counts and retrieval results. Take and verify a native source backup. Keep backups and exports in restricted local storage.
