@@ -1,0 +1,77 @@
+name: Validate infrastructure
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+    inputs:
+      estimate_cost:
+        description: Estimate cost on the default branch
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan files and fetched Git history
+        run: |
+          version=8.24.3
+          asset="gitleaks_${version}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${version}"
+          scanner=$(mktemp -d)
+          curl -fsSL "$base/$asset" -o "$scanner/$asset"
+          curl -fsSL "$base/gitleaks_${version}_checksums.txt" -o "$scanner/checksums.txt"
+          (cd "$scanner" && grep -E "[ *]$asset$" checksums.txt | sha256sum --check)
+          tar -xzf "$scanner/$asset" -C "$scanner" gitleaks
+          "$scanner/gitleaks" dir --redact .
+          "$scanner/gitleaks" git --redact --log-opts=--all .
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.0
+          terraform_wrapper: false
+      - name: Check Terraform
+        run: |
+          terraform fmt -check -recursive -diff
+          terraform -chdir=infra init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=infra validate -no-color
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Checkov
+        run: |
+          python -m pip install 'checkov==3.2.495'
+          checkov --directory infra --framework terraform --compact
+      - name: Check guest and administration script syntax
+        run: |
+          bash -n scripts/configure-vpn.sh
+          pwsh -NoProfile -Command '
+            Get-ChildItem scripts -Filter *.ps1 | ForEach-Object {
+              $tokens = $null
+              $errors = $null
+              $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
+              if ($errors) { $errors | Out-String | Write-Error; exit 1 }
+            }'
+
+  estimate:
+    if: github.event_name == 'workflow_dispatch' && inputs.estimate_cost && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: infracost/actions/setup@v3
+        with:
+          api-key: ${{ secrets.INFRACOST_API_KEY }}
+          version: 0.10.42
+      - name: Estimate from Terraform configuration
+        run: infracost breakdown --path infra --terraform-var-file "$GITHUB_WORKSPACE/infra/terraform.tfvars.example" --show-skipped

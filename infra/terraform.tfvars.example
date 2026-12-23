@@ -1,0 +1,40 @@
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+owner                = "replace-with-owner"
+expires_on           = "YYYY-MM-DD"
+sql_server_name      = "p24-sql-replace-with-unique-suffix"
+ubuntu_image_version = "0.0.0" # Replace with the exact validated version.
+windows_image_version = "0.0.0"
+admin_ssh_public_key   = "replace-with-ssh-public-key"
+
+sql_entra_admin = {
+  login     = "replace-with-entra-group-name"
+  object_id = "00000000-0000-0000-0000-000000000000"
+  tenant_id = "00000000-0000-0000-0000-000000000000"
+}
+
+windows_image_plan           = null
+sql_vm_disk_sizes            = { data = 32, log = 32 } # Standard SSDs with CMK.
+sql_vm_disk_luns              = { data = 0, log = 1 }
+enable_source_sql_migration  = false
+onprem_https_egress_prefixes = []
+azure_app_https_fqdns         = []
+software_https_cidrs          = {}
+windows_update_http_cidrs     = []
+
+# Supply the Windows password and VPN PSK through TF_VAR environment variables.
+disk_key_operator_object_id  = null # Required for the audit key and any optional disk key.
+disk_key_initial_expiry_utc   = null # Approved initial RFC3339 expiry for these keys.
+security_endpoint_admin_cidrs = []
+vm_operator_groups           = {}
+vpn_recovery_group_ids       = []
+security_action_group_id     = null
+security_alert_email         = null # Set to the approved recipient in local inputs.
+enable_vpn_failure_alert     = false
+
+# The proposed pool was checked against all P24 VNets and subnets.
+# Set the block once the restricted Entra application ID is available.
+point_to_site = null
+# point_to_site = {
+#   client_cidr = "172.30.250.0/24"
+#   audience_id = "<custom Entra application client ID>"
+# }

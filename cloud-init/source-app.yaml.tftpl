@@ -1,0 +1,14 @@
+#cloud-config
+# Stage the dnsmasq config until the operator has approved package egress.
+write_files:
+  - path: /etc/p24/dnsmasq.conf
+    owner: root:root
+    permissions: '0644'
+    content: |
+      listen-address=127.0.0.1,${source_app_ip}
+      bind-interfaces
+      no-resolv
+      server=168.63.129.16
+      server=/database.windows.net/${dns_in_ip}
+      local=/p24.test/
+      host-record=records.p24.test,${source_app_ip},60
