@@ -38,6 +38,46 @@ Resources were destroyed in dependency-aware stages: encryption and audit depend
 
 The supporting documents below retain earlier design and predeployment records; where they describe pending deployment or older configuration choices, this README records the later observed outcome. Cost scenarios in the FinOps document are estimates, not final billed charges.
 
+## Deployment and validation evidence
+
+Nine original lab captures from December 22, 2026, in chronological filename order. Individual screenshot contents and privacy have not been independently verified; the images supplement the written test outcomes rather than certify every acceptance gate.
+
+### Capture 1 — 17:32:02
+
+![Lab evidence capture 1](docs/screenshots/Screenshot%202026-12-22%20173202.png)
+
+### Capture 2 — 17:32:51
+
+![Lab evidence capture 2](docs/screenshots/Screenshot%202026-12-22%20173251.png)
+
+### Capture 3 — 18:43:45
+
+![Lab evidence capture 3](docs/screenshots/Screenshot%202026-12-22%20184345.png)
+
+### Capture 4 — 18:46:45
+
+![Lab evidence capture 4](docs/screenshots/Screenshot%202026-12-22%20184645.png)
+
+### Capture 5 — 18:48:17
+
+![Lab evidence capture 5](docs/screenshots/Screenshot%202026-12-22%20184817.png)
+
+### Capture 6 — 18:50:42
+
+![Lab evidence capture 6](docs/screenshots/Screenshot%202026-12-22%20185042.png)
+
+### Capture 7 — 18:51:41
+
+![Lab evidence capture 7](docs/screenshots/Screenshot%202026-12-22%20185141.png)
+
+### Capture 8 — 18:52:22
+
+![Lab evidence capture 8](docs/screenshots/Screenshot%202026-12-22%20185222.png)
+
+### Capture 9 — 18:53:23
+
+![Lab evidence capture 9](docs/screenshots/Screenshot%202026-12-22%20185323.png)
+
 ## Supporting documentation
 
 | Document | Contents |
