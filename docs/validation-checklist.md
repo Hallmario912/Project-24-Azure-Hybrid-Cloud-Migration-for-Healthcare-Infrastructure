@@ -8,7 +8,6 @@
 | P2S private Key Vault TCP 443 | Passed transport check; HTTP 401 observed |
 | Hybrid DNS | Failed; resolver timeout and 0 QPS, root cause unresolved |
 | S2S VPN | Established; bidirectional counters observed |
-| End-to-end migration/cutover/rollback | Not verified |
 | Complete security control acceptance | Not verified |
 | Staged Gitleaks scan | Passed, zero findings |
 | GitHub publication | Initial commit df961bf pushed to main |
@@ -21,7 +20,7 @@ From the Azure app VM, the TCP probe targeted `10.24.48.10:1433`. The capture en
 
 ![App VM started a TCP 1433 probe with no visible verdict](screenshots/sql-1433-probe.png)
 
-The subsequent `getent hosts` check returned the SQL Private Link name and the expected address, `10.24.48.10`. **Name resolution passed on this VM.** The [laptop resolver check](troubleshooting-log.md#why-vault-access-worked-while-dns-failed) followed a separate path. SQL login and record retrieval still require their own tests.
+The subsequent `getent hosts` check returned the SQL Private Link name and the expected address, `10.24.48.10`. **Name resolution passed on this VM.** The [laptop resolver check](troubleshooting-log.md#why-vault-access-worked-while-dns-failed) followed a separate path. SQL authentication is separate from the network-layer evidence.
 
 ![Azure app VM resolved the SQL hostname to 10.24.48.10](screenshots/sql-private-resolution.png)
 
@@ -52,7 +51,7 @@ All results remain enforced. Counts refer to instances of each failed check. The
 |---|---|---|
 | **CKV_AZURE_50 ×4**, Linux source, Linux destination, VPN appliance and Windows SQL VM | Extension operations remain available for the authorized guest setup path. A principal with extension or Run Command permissions can execute privileged guest code. | Use a verified private administration alternative if extensions are to be disabled. Until then, restrict privileged command/extension actions to designated operators, audit their use and limit agent egress. Disabling extensions before access is proven can prevent bootstrap or recovery. |
 | **CKV_AZURE_93 ×1**, conditional source SQL data/log disk block | The proposed disks rely on platform-managed encryption and omit a disk encryption set with a customer-managed key. This limits independent key custody, revocation and rotation. | Use an approved existing West US 3 disk encryption set with the required permissions if available. Otherwise review scope and cost for a new set and key. Managed disks deny export/network access and the VM uses encryption at host. The disks remain optional until approved. |
-| **CKV_AZURE_224 ×1**, Azure SQL target ledger | The target uses a normal Azure SQL database. The application lacks ledger-backed tamper evidence. | Assess workload and BACPAC compatibility, digest retention and requirement fit before choosing a ledger-enabled target. Narrow Entra grants, SQL audit events and validated source backups/data checks support accountability and recovery. |
+| **CKV_AZURE_224 ×1**, Azure SQL target ledger | The target uses a normal Azure SQL database. Ledger-backed tamper evidence is not enabled. | Retain the scanner finding. Assess integrity requirements and digest retention before any separate decision to enable Ledger. Narrow Entra grants and SQL audit events support accountability. |
 | **CKV_AZURE_229 ×1**, Azure SQL zone redundancy | The approved lab baseline uses local compute redundancy. A zone failure can interrupt application/database access. | Verify West US 3 SKU support and meter impact, then authorize zone redundancy if required. Business Critical local HA, PITR and the retained source provide recovery options with different recovery characteristics. |
 | **CKV_AZURE_220 ×1**, firewall IDPS in deny mode | Azure Firewall Standard excludes signature-based IDPS. Signature matches are therefore unavailable as a blocking control. | Approve a Premium redesign and price review if IDPS is required. Standard threat-intelligence deny, targeted firewall rules, NSGs and network/audit evidence reduce exposure within the approved scope. |
 | **CKV_AZURE_119 ×1**, VPN appliance NIC | The site-to-site peer requires a public address. A public IP increases the exposure of that infrastructure NIC. | A separately approved external peer or equivalent architecture would remove the VM public IP. The current peer restricts inbound IKE to the gateway IP on UDP 500 and 4500 with NSG and guest rules. Application and SQL NICs are private. |
@@ -64,4 +63,4 @@ All results remain enforced. Counts refer to instances of each failed check. The
 - Obtain the preflight script and raw output or repeat the missing subscription-specific checks with authorized read-only access. Confirm the images, subnet/routing policy, SKU capabilities, public IP quotas and external dependency allowlists.
 - Review the plan for resource count, exact SKUs, routes, private access, defaults, optional source disks and residual security findings. Verify the diagnostic categories and private query path.
 - After authorized deployment, test VPN negotiation/rekey and fail-closed behavior, route precedence and source IP symmetry, SQL and HTTPS firewall logs, UDP/TCP DNS in both directions, and denial of public SQL and SSH/RDP.
-- Rehearse import, record timing, compare schema and synthetic data integrity, validate least-privilege identities and test rollback. Use actual test evidence only.
+- Verify least-privilege infrastructure identities and administrative recovery paths. Use actual test evidence only.

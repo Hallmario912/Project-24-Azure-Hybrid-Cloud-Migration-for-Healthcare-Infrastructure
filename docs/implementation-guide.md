@@ -2,7 +2,7 @@
 
 ## Actual execution record
 
-Deployment proceeded in stages after regional preflight and local validation. Private Key Vault access over P2S was reachable on TCP 443, but the resolver inbound endpoint timed out. A temporary hosts entry allowed vault hostname access; HTTP 401 demonstrated endpoint reachability, not authorization. The S2S tunnel established with traffic counters, but DNS remained unresolved. End-to-end migration was not verified. The environment was then destroyed in dependency-aware stages. See [troubleshooting](troubleshooting-log.md), [validation](validation-checklist.md) and [cleanup](cleanup.md). The instructions below are a reproducible design/runbook, not evidence that every step completed.
+Deployment proceeded in stages after regional preflight and local validation. Private Key Vault access over P2S was reachable on TCP 443, but the resolver inbound endpoint timed out. A temporary hosts entry allowed vault hostname access; HTTP 401 demonstrated endpoint reachability, not authorization. The S2S tunnel established with traffic counters, but DNS remained unresolved. The environment was then destroyed in dependency-aware stages. See [troubleshooting](troubleshooting-log.md), [validation](validation-checklist.md) and [cleanup](cleanup.md). The instructions below are a reproducible design/runbook, not evidence that every step completed.
 
 
 ### Hub firewall deployment
@@ -37,10 +37,10 @@ Supply the Windows password and VPN PSK through an approved source and process-o
 ## Order after separate deployment approval
 
 For laptop-based provisioning, see [point-to-site setup](laptop-point-to-site.md). Establish and verify the VPN, private DNS and vault access before creating the vault keys.
-For source storage, app TLS, identity prerequisites and the exact 1,000-patient migration rehearsal, see [the records workload guide](records-workload.md).
+For source storage, optional synthetic connectivity fixture, and identity prerequisites, see [the records workload guide](records-workload.md).
 
 1. Establish network boundaries and confirm routes, peer scopes and security rules. Confirm the approved HTTPS APT sources and supply verified per-VM egress destinations for guest agents, Windows Update and app dependencies. VM4 has exact Ubuntu archive rules and VM2 has the two Azure Global KMS peers on TCP 1688. See the [egress matrix](final-review-remediation.md#software-and-agent-egress).
 2. Install dnsmasq on VM1 from an approved source. Adopt the cloud-init file at `/etc/p24/dnsmasq.conf` as a dnsmasq drop-in, validate with `dnsmasq --test`, and verify VM1 and VM2 resolve the intended local and Azure names.
 3. Install strongSwan with swanctl, nftables, and iproute2 on VM3. Use an approved guest administration channel and transfer the PSK securely to a root-only mode-600 file. Run `scripts/configure-vpn.sh` in the guest with the two public peer addresses, that file path, `migration-off`, and `--egress-json` pointing to the reviewed `vpn_guest_egress` Terraform output. Remove the temporary key file after verifying the protected persistent configuration. Check `swanctl --list-sas`. Managed Run Command protected parameters are an option once its agent HTTPS path and RBAC are verified.
-4. On VM2, verify Developer edition and restrict the Windows Firewall SQL listener to VM1. Identify any approved extra disks by their confirmed unused LUNs and initialize only those empty disks. Size data, logs, tempdb and backup/export scratch space against the synthetic workload. On VM4, install the approved application build, trusted lab HTTPS certificate and SQL driver, and grant the VM identity read-only database access.
+4. On VM2, verify Developer edition and restrict the Windows Firewall SQL listener to VM1. Identify any approved extra disks by their confirmed unused LUNs and initialize only those empty disks. Size data, logs, tempdb and backup scratch space against the synthetic workload. On VM4, install the approved application build, trusted lab HTTPS certificate and SQL driver, and grant the VM identity read-only database access.
 5. Check firewall, VPN, DNS and database diagnostics. The workspace disables public query and ingestion access. Verify an approved private monitoring path before using workspace queries as acceptance evidence. Use platform metrics and activity logs separately.

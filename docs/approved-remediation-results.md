@@ -13,7 +13,7 @@
 
 **Remediated in Checkov:** CKV_AZURE_93 (source SQL data/log disks reference a DES), CKV_AZURE_229 (zone-redundant SQL), CKV_AZURE_220 (Premium IDPS Deny), and CKV_AZURE_24 (365-day SQL Blob audit policy).
 
-**Existing failures remaining:** CKV_AZURE_50 ×4 and CKV_AZURE_119 ×1 retain their [PENDING compensating controls](security-risk-register.md). CKV_AZURE_224 remains because Ledger compatibility is unverified. CKV2_AZURE_2 remains because the pinned rule matches the legacy alert-policy resource rather than server-scoped Defender plus Express VA. AzAPI 2.8.0 uses the stable ARM children and provider validation passed. Validate subscription support and scan operation after separate authorization. [Express VA ARM reference](https://learn.microsoft.com/en-us/azure/templates/microsoft.sql/2023-08-01/servers/sqlvulnerabilityassessments)
+**Existing failures remaining:** CKV_AZURE_50 ×4 and CKV_AZURE_119 ×1 retain their [PENDING compensating controls](security-risk-register.md). CKV_AZURE_224 remains because Ledger is not enabled. CKV2_AZURE_2 remains because the pinned rule matches the legacy alert-policy resource rather than server-scoped Defender plus Express VA. AzAPI 2.8.0 uses the stable ARM children and provider validation passed. Validate subscription support and scan operation after separate authorization. [Express VA ARM reference](https://learn.microsoft.com/en-us/azure/templates/microsoft.sql/2023-08-01/servers/sqlvulnerabilityassessments)
 
 | New failure | What it means and decision |
 |---|---|
@@ -24,9 +24,9 @@
 | CKV2_AZURE_32 | Vault public access is disabled and a private endpoint directly references its resource ID. The pinned scan still reports the conditional vault. Verify the actual private connection and DNS when authorized. |
 | CKV2_AZURE_1 | The audit archive uses Azure service-managed encryption. The approved CMK scope covers source SQL VM disks; extending CMK to the archive adds custody and teardown dependencies. |
 
-## Ledger compatibility gate
+## SQL Ledger disposition
 
-The synthetic [schema](../workload/ledger-fixture.sql) exercises keys, a foreign key, a check constraint and representative visit data. The [test](../scripts/Test-LedgerMigration.ps1) restricts itself to loopback and validates pre-created empty disposable SQL Server 2022 databases. Create `p24_ledger_fixture_source` as a regular database and `p24_ledger_fixture_target` with Ledger at database creation on an authorized local test instance. The script exports/imports with SqlPackage then checks table types, row values and update/delete behavior. A local pass would still require a rehearsal using the actual application schema and Azure SQL engine before enabling database-level Ledger. SqlPackage does not preserve historical Ledger evidence or the source database-level Ledger flag. SQL Server, sqlcmd and SqlPackage were unavailable or unverified here, so there is no execution result or confirmed schema incompatibility.
+CKV_AZURE_224 remains an open scanner finding: Ledger is not enabled. Enabling it would require a separately approved integrity requirement and design decision. No change to the SQL configuration or scanner disposition is made by this scope revision.
 
 ## Operator inputs and runtime verification
 

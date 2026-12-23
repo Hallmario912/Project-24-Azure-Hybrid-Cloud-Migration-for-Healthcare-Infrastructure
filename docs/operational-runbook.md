@@ -23,7 +23,7 @@ Use after deployment authorization with the lab subscription and resource group 
 | Bootstrap or Run Command times out | Verify agent readiness, WireServer and exact approved HTTPS egress, and check whether package sources use the approved protocol. Keep egress scoped to the verified dependency. |
 | Unexpected spend | Identify resource lifetimes and meter IDs, flag continuous firewall, resolver, VPN and SQL charges, and compare them to the cleanup record. Use the approved cleanup procedure when authorized. |
 
-Before changes, record the planned action, current configuration and reversal. Capture a sanitized outcome after each authorized check. See [migration rollback](rollback.md) and [cleanup](cleanup.md).
+Before changes, record the planned action, current configuration and reversal. Capture a sanitized outcome after each authorized check. See [infrastructure recovery](rollback.md) and [cleanup](cleanup.md).
 
 ## VPN recovery independent of the tunnel
 

@@ -2,11 +2,11 @@
 
 ![Project 24 diagram showing the simulated on-premises site, Azure hub and spokes, and site-to-site and point-to-site VPNs](docs/architecture-banner.png)
 
-Terraform configuration for a synthetic patient-record retrieval lab in West US 3. The simulated site connects to an Azure hub and two spokes through a site-to-site VPN. Application and SQL traffic use private paths and Azure Firewall inspection.
+Terraform configuration for a simulated healthcare hybrid infrastructure lab in West US 3. The simulated site connects to an Azure hub and two spokes through a site-to-site VPN. Application and SQL traffic use private paths and Azure Firewall inspection.
 
-This is an infrastructure lab project. It contains no real patient data and makes no HIPAA compliance claim. Five Checkov findings remain pending acceptance in the [security risk register](docs/security-risk-register.md).
+The scope is infrastructure provisioning, security, private connectivity, troubleshooting, cost planning and teardown using synthetic workloads. Five Checkov findings remain pending acceptance in the [security risk register](docs/security-risk-register.md).
 
-**Status:** Infrastructure deployed, partially validated, and fully torn down on December 22, 2026 (local time). Hybrid DNS remained unresolved; end-to-end application migration and cutover are not claimed as successful.
+**Status:** Infrastructure deployed, partially validated, and fully torn down on December 22, 2026 (local time). Hybrid DNS remained unresolved.
 
 ## Deployment journey and actual outcomes
 
@@ -18,13 +18,12 @@ The project began with a regional SKU, quota, marketplace image and cost preflig
 | Site-to-site VPN | Tunnel established; inbound and outbound traffic counters were observed. This did not establish end-to-end application connectivity. |
 | Hybrid DNS | Private Resolver reported Connected, but query throughput was 0.0 QPS and laptop DNS queries timed out despite the expected route. Root cause was not established before teardown. |
 | Private Key Vault | HTTPS reached the private endpoint and returned HTTP 401; a temporary local hosts entry enabled access. This was a workaround, not a DNS repair. |
-| Azure SQL | Private DNS resolved the SQL endpoint and TCP 1433 connectivity was verified. This is network-layer evidence, not proof of a completed database migration. |
+| Azure SQL | The Azure app VM resolved the SQL endpoint to its private IP. The TCP 1433 capture ended before a verdict, so TCP connectivity remains unverified. |
 | Security | Firewall Premium with IDPS Deny, customer-managed SQL VM disk encryption, secure audit storage and five alerts were observed. Full runtime verification of all controls was not completed. |
-| Migration and rollback | End-to-end data migration, application cutover and rollback rehearsal are not verified by the available runtime evidence. |
 
 ### Troubleshooting and lessons learned
 
-The primary unresolved issue was hybrid name resolution. A healthy-looking resolver resource and correct client routing were insufficient to demonstrate working DNS. Testing HTTPS separately from DNS helped isolate the problem and enabled temporary private Key Vault access without opening public access. A future deployment should validate DNS query paths, forwarding configuration and UDP/TCP 53 reachability before dependent workload provisioning or migration acceptance.
+The primary unresolved issue was hybrid name resolution. A healthy-looking resolver resource and correct client routing were insufficient to demonstrate working DNS. Testing HTTPS separately from DNS helped isolate the problem and enabled temporary private Key Vault access without opening public access. A future deployment should validate DNS query paths, forwarding configuration and UDP/TCP 53 reachability before dependent workload provisioning or infrastructure acceptance.
 
 ### Controlled teardown and publication
 
@@ -62,7 +61,7 @@ The [Azure app VM resolved the SQL hostname](docs/validation-checklist.md#sql-pr
 | [Validation checklist](docs/validation-checklist.md) | Tool results and deployment acceptance gates |
 | [Troubleshooting log](docs/troubleshooting-log.md) | Observed issues and dispositions |
 | [FinOps](docs/finops.md) | Meter model, usage scenarios and reconciliation |
-| [Migration and rollback](docs/rollback.md) | Offline import, validation, cutover and rollback |
+| [Infrastructure recovery](docs/rollback.md) | Reversal and recovery guidance |
 | [Operational runbook](docs/operational-runbook.md) | Connectivity, DNS, SQL and cost triage |
 | [Security risk register](docs/security-risk-register.md) | VM extension and VPN public-IP findings and compensating controls |
 | [Cleanup](docs/cleanup.md) | Authorized cleanup and billing verification |
