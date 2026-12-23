@@ -1,5 +1,10 @@
 # Project 24 security risk register
 
+## Post-deployment disposition
+
+The S2S tunnel established with bidirectional counters, and private Key Vault HTTPS reachability was observed. These are partial connectivity results, not proof of all compensating controls. Firewall Premium/IDPS Deny and customer-managed encryption were part of the approved configuration; complete runtime control testing and explicit risk acceptance are not established. The five findings below retain PENDING acceptance. No paid Defender plans were returned after teardown. The final staged Git scan found zero leaks; screenshots were not covered by that scan.
+
+
 Scope covers five Checkov findings. Controls are implemented as local Terraform and guest configuration. Runtime verification and acceptance remain pending.
 
 | Checkov rule | Affected resource | Finding | Business and technical justification | Compensating controls | Residual risk | Verification | Acceptance |
