@@ -163,7 +163,7 @@ resource "azurerm_firewall_policy_rule_collection_group" "lab" {
     action   = "Allow"
     rule {
       name              = "private-sql-proxy"
-      source_addresses  = concat([local.ips.azure_app], var.enable_source_sql_migration ? [local.ips.source_sql] : [])
+      source_addresses  = [local.ips.azure_app]
       destination_fqdns = ["${var.sql_server_name}.database.windows.net"]
       protocols {
         type = "Mssql"

@@ -112,7 +112,7 @@ resource "azurerm_linux_virtual_machine" "lab" {
   }
 }
 
-# Marketplace SQL Developer is for the synthetic source workload.
+# Marketplace SQL Developer is for the simulated on-premises SQL VM.
 resource "azurerm_windows_virtual_machine" "source_sql" {
   name                       = "${local.prefix}-vm-onprem-sql"
   computer_name              = "p24-src-sql"

@@ -11,11 +11,8 @@ locals {
       ]
     }
     source_sql = {
-      Inbound = [{ name = "sql-source", protocols = ["Tcp"], sources = [local.ips.source_app], destinations = [local.ips.source_sql], ports = ["1433"] }]
-      Outbound = concat(
-        [{ name = "dns-local", protocols = ["Tcp", "Udp"], sources = [local.ips.source_sql], destinations = [local.ips.source_app], ports = ["53"] }],
-        var.enable_source_sql_migration ? [{ name = "sql-migration", protocols = ["Tcp"], sources = [local.ips.source_sql], destinations = [local.ips.sql_endpoint], ports = ["1433"] }] : []
-      )
+      Inbound  = [{ name = "sql-source", protocols = ["Tcp"], sources = [local.ips.source_app], destinations = [local.ips.source_sql], ports = ["1433"] }]
+      Outbound = [{ name = "dns-local", protocols = ["Tcp", "Udp"], sources = [local.ips.source_sql], destinations = [local.ips.source_app], ports = ["53"] }]
     }
     appliance = {
       Inbound = [
@@ -69,9 +66,6 @@ locals {
             { name = "platform-agent", protocols = ["Tcp"], sources = [local.ips[subnet]], destinations = ["168.63.129.16"], ports = ["80", "32526"] },
             { name = "platform-dns", protocols = ["Tcp", "Udp"], sources = [local.ips[subnet]], destinations = ["AzurePlatformDNS"], ports = ["53"] },
             { name = "platform-imds", protocols = ["Tcp"], sources = [local.ips[subnet]], destinations = ["AzurePlatformIMDS"], ports = ["80"] }
-          ] : [],
-          subnet == "appliance" && direction == "Inbound" && var.enable_source_sql_migration ? [
-            { name = "sql-migration", protocols = ["Tcp"], sources = [local.ips.source_sql], destinations = [local.ips.sql_endpoint], ports = ["1433"] }
           ] : [],
           [
             for flow in local.onprem_guest_egress : {

@@ -98,7 +98,7 @@ resource "azurerm_mssql_server" "target" {
   }
 }
 
-# Empty target for the offline import. Business Critical supplies built-in HA.
+# Business Critical supplies built-in HA.
 resource "azurerm_mssql_database" "target" {
   name                 = "p24-records"
   server_id            = azurerm_mssql_server.target.id
@@ -106,7 +106,7 @@ resource "azurerm_mssql_database" "target" {
   license_type         = "LicenseIncluded"
   max_size_gb          = 128
   zone_redundant       = false
-  ledger_enabled       = false # Enable only after the migration compatibility gate.
+  ledger_enabled       = false
   storage_account_type = "Local"
   read_scale           = false
   tags                 = local.tags

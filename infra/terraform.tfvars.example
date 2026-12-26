@@ -15,7 +15,6 @@ sql_entra_admin = {
 windows_image_plan           = null
 sql_vm_disk_sizes            = { data = 32, log = 32 } # Standard SSDs with CMK.
 sql_vm_disk_luns              = { data = 0, log = 1 }
-enable_source_sql_migration  = false
 onprem_https_egress_prefixes = []
 azure_app_https_fqdns         = []
 software_https_cidrs          = {}

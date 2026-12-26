@@ -13,7 +13,7 @@ Remove disks, attached dependencies and retained snapshots before removing the D
 
 For audit validation, verify SQL identity writes, approved reader access via the Blob private endpoint, actual audit blob arrival, policy retention and retrieval. The storage service endpoint admits the trusted Azure services exception under a default-deny firewall; access keys and anonymous data access are disabled. Regular workspace queries and archive access require approved private paths. Audit blobs expire under the SQL policy and the append-blob lifecycle rule, with retention measured by the service. The lab archive is deletable during complete teardown, so 365 days of post-teardown evidence requires a separately retained destination or verified export before teardown and continued retention ownership. Seven-day Blob recovery is distinct from the 365-day audit lifetime.
 
-Use after deployment authorization with the lab subscription and resource group confirmed. Work with synthetic records and redact identifiers and secrets from shared evidence.
+Use after deployment authorization with the lab subscription and resource group confirmed. Redact identifiers and secrets from shared evidence.
 
 | Symptom | Check in order |
 |---|---|

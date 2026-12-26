@@ -4,18 +4,16 @@
 set -euo pipefail
 umask 077
 
-if [[ $EUID -ne 0 || $# -lt 4 ]]; then
-    printf 'Usage as root: %s <gateway-ip> <appliance-public-ip> <root-only-key-file> <migration-on|migration-off> [--egress-json <file> | <approved-https-cidr> ...]\n' "$0" >&2
+if [[ $EUID -ne 0 || $# -lt 3 ]]; then
+    printf 'Usage as root: %s <gateway-ip> <appliance-public-ip> <root-only-key-file> [--egress-json <file> | <approved-https-cidr> ...]\n' "$0" >&2
     exit 2
 fi
 
 gateway_ip=$1
 appliance_public_ip=$2
 key_file=$3
-migration=$4
-shift 4
+shift 3
 
-[[ $migration == migration-on || $migration == migration-off ]]
 [[ -f $key_file && ! -L $key_file && $(stat -c '%u:%a' "$key_file") == 0:600 ]]
 key=$(<"$key_file")
 [[ $key =~ ^[A-Za-z0-9_-]{32,128}$ ]]
@@ -117,12 +115,6 @@ secrets {
 EOF
 unset key
 
-sql_rule=
-if [[ $migration == migration-on ]]; then
-    sql_rule='oifname "p24-xfrm" ip saddr 10.24.1.10 ip daddr 10.24.48.10 tcp dport 1433 ct mark set 0x24 accept'
-else
-    sql_rule='ip saddr 10.24.48.10 ip daddr 10.24.1.10 tcp sport 1433 drop'
-fi
 cat >/etc/p24/vpn.nft <<EOF
 add table inet p24_vpn
 delete table inet p24_vpn
@@ -142,7 +134,7 @@ table inet p24_vpn {
     type filter hook forward priority 0; policy drop;
     ct state invalid drop
     ip daddr {10.24.16.0/20, 10.24.32.0/20, 10.24.48.0/20} oifname != "p24-xfrm" drop
-    $sql_rule
+    ip saddr 10.24.48.10 ip daddr 10.24.1.10 tcp sport 1433 drop
     ct direction reply ct state established,related ct mark 0x24 accept
     oifname "p24-xfrm" ip saddr 10.24.0.10 ip daddr 10.24.32.10 tcp dport 443 ct mark set 0x24 accept
     oifname "p24-xfrm" ip saddr 10.24.0.10 ip daddr 10.24.16.132 meta l4proto {tcp, udp} th dport 53 ct mark set 0x24 accept

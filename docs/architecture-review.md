@@ -12,32 +12,13 @@ The design below records the intended hub-and-spoke architecture and its evoluti
 ## 1. Proposed repository structure
 
 ```text
-Azure-Hybrid-Cloud-Migration/
+Project-24-Azure-Hybrid-Cloud-for-Healthcare-Infrastructure/
 ├── README.md
-├── .gitignore
-├── docs/
-│   ├── architecture-review.md        # This checkpoint
-│   ├── architecture.md               # Diagram, addresses, routes and flows
-│   ├── bill-of-materials.md
-│   ├── finops.md
-│   ├── deployment-guide.md
-│   ├── validation-checklist.md
-│   ├── troubleshooting-log.md
-│   ├── operational-runbook.md
-│   ├── rollback.md
-│   ├── cleanup.md
-│   └── screenshots/
-│       └── README.md
-├── infra/
-│   ├── main.tf                       # West US 3 lab composition
-│   ├── providers.tf
-│   ├── variables.tf
-│   ├── outputs.tf
-│   ├── terraform.tfvars.example
-│   └── modules/                     # network, vpn, firewall, dns, compute, sql, monitoring
-├── cloud-init/                       # Ubuntu bootstrap templates
-├── scripts/                          # PowerShell 7 preflight, validation and cleanup
-└── workload/                        # App, schema and synthetic seed data
+├── .github/workflows/validate.yml
+├── docs/                  # Architecture, operations, security, costs and evidence
+├── infra/                 # Terraform configuration
+├── cloud-init/            # VM1 DNS configuration
+└── scripts/               # VPN configuration, access review and pricing
 ```
 
 Use `p24` in resource names, with a suffix for globally unique names. Tag resources where supported with project, environment, owner, and expiration. Commit the provider lock file and sanitized examples. Keep Terraform state, real variable files, generated keys and credentials out of Git. Scope access to state because provider inputs and outputs can persist there even when Terraform masks them in console output. Use an existing approved state backend if available, or restricted local state for the lab. Use an SSH public key for Linux and supply the Windows credential and VPN PSK at execution through approved secret handling. Avoid secrets in cloud-init and logs.
@@ -66,7 +47,7 @@ Set each VM's private address in Azure and let the guest obtain it via DHCP. The
 ```mermaid
 flowchart LR
     subgraph O[Simulated on-premises]
-        A[Source app and dnsmasq]
+        A[VM1 Ubuntu and dnsmasq]
         S[SQL Developer]
         N[strongSwan and limited bootstrap egress]
         A -->|Source SQL TCP 1433| S
@@ -78,12 +59,12 @@ flowchart LR
         F[Azure Firewall Premium]
         I[DNS inbound]
         D[DNS outbound]
-        G <-->|App and SQL traffic| F
+        G <-->|Private HTTPS| F
         G <-->|Conditional DNS over VPN| I
         G <-->|Conditional DNS over VPN| D
     end
     subgraph P[Azure app spoke]
-        W[Destination app]
+        W[VM4 Ubuntu]
     end
     subgraph T[Azure data spoke]
         E[Private endpoint]
@@ -114,7 +95,7 @@ Create hub ↔ app and hub ↔ data peerings, each with both directions configur
 | Resolver inbound and outbound subnets | On-premises app and SQL prefixes | Use hub's propagated VPN routes. These DNS exchanges are restricted at the appliance, resolver subnet where supported, and VM1, and travel directly through the hub gateway. |
 | `snet-sql-pe` | Firewall source-NAT address | System peering route back to hub. Scope endpoint TCP 1433 to the firewall subnet to cover the firewall's private SNAT addresses. SQL clients use the logical server FQDN and Proxy mode. |
 
-Private endpoint policy and `/32` UDRs on the app and gateway paths are required for the intended override. The MSSQL application rule applies source NAT to both paths, so the endpoint returns traffic to the firewall. For HTTPS from VM1 to VM4, use a private IP network rule with source preserved and the app subnet's on-premises return routes through the same firewall. [Azure routing and route precedence](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview) · [Private endpoint inspection patterns](https://learn.microsoft.com/en-us/azure/private-link/inspect-traffic-with-azure-firewall) · [SQL FQDN filtering](https://learn.microsoft.com/en-us/azure/firewall/sql-fqdn-filtering)
+Private endpoint policy and `/32` UDRs on the app and gateway paths are required for the intended override. The MSSQL application rule applies source NAT to VM4 traffic, so the endpoint returns traffic to the firewall. For HTTPS from VM1 to VM4, use a private IP network rule with source preserved and the app subnet's on-premises return routes through the same firewall. [Azure routing and route precedence](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview) · [Private endpoint inspection patterns](https://learn.microsoft.com/en-us/azure/private-link/inspect-traffic-with-azure-firewall) · [SQL FQDN filtering](https://learn.microsoft.com/en-us/azure/firewall/sql-fqdn-filtering)
 
 ## 5. Firewall, DNS and traffic matrix
 
@@ -124,17 +105,17 @@ Use explicit allow rules, followed by denies where Azure NSG defaults would othe
 |---|---|---|
 | strongSwan public IPv4 ↔ VPN gateway public IPv4 | UDP 500, 4500 | Restrict the appliance NSG and host firewall to the assigned gateway `/32`. Use NAT-T for this Azure public-IP mapping. Verify negotiation and rekey after provisioning. |
 | VM1 → source SQL VM2 | TCP 1433 | Direct within the on-premises VNet. Fixed SQL listener and Windows firewall rule restricted to VM1. |
-| VM1 → VM4 private application | TCP 443 | Appliance → VPN → Azure Firewall → app spoke. Firewall network rule and destination NSG/host allow only VM1. Use HTTPS with a trusted lab certificate for the application name. |
-| VM2 via previously designed temporary path, and VM4 → Azure SQL | MSSQL/TCP 1433 | VM2 via VPN and VM4 via hub peering, both through Azure Firewall. MSSQL application rule scoped to the approved sources and the unique `<server>.database.windows.net`. Private endpoint NSG allows TCP 1433 from the firewall subnet only. The temporary VM2 path remains disabled by default. |
+| VM1 → VM4 private IP | TCP 443 | Appliance → VPN → Azure Firewall → app spoke. Firewall network rule and destination NSG/host allow only VM1. |
+| VM4 → Azure SQL | MSSQL/TCP 1433 | The firewall allows only VM4 to reach the logical SQL server FQDN via hub peering. The private endpoint NSG accepts TCP 1433 from the firewall subnet only. |
 | VM2 → VM1 dnsmasq | UDP/TCP 53 | VM2 uses VM1 as its DNS server by NIC/guest configuration. VM1 uses its local dnsmasq, with Azure-provided DNS as upstream for general queries. |
 | VM1 dnsmasq → resolver inbound VIP | UDP/TCP 53 | Conditionally forward `database.windows.net` via strongSwan and VPN Gateway directly to `10.24.16.132`. The linked hub zone provides the private endpoint record. |
 | Azure app → Azure-provided DNS | UDP/TCP 53 | The app uses `168.63.129.16`. Its SQL lookup uses the app spoke's linked private zone. A ruleset link to the app spoke sends `p24.test.` lookups via the outbound endpoint. |
 | Resolver outbound `10.24.16.144/28` → VM1 dnsmasq | UDP/TCP 53 | Through the hub gateway and VPN. Allow only the outbound subnet in the VM1 NSG and dnsmasq host firewall, in addition to VM2 and localhost. Answer `p24.test.` locally to avoid forwarding loops. |
-| VM4 → approved external dependencies | TCP 443 and approved TCP 80 when required | Azure Firewall application allowlist for verified distro repositories, app packages and identity endpoints. Use a separately scoped rule for agent/monitor endpoints where required. Azure Firewall resolves the SQL FQDN in the hub DNS context. |
+| VM4 → approved external dependencies | TCP 443 and approved TCP 80 when required | Azure Firewall application allowlist for verified distro repositories and identity endpoints. Use a separately scoped rule for agent/monitor endpoints where required. Azure Firewall resolves the SQL FQDN in the hub DNS context. |
 | On-prem VMs and VPN appliance → approved external dependencies | TCP 443 and explicitly required HTTP or activation ports | Allowlist on VM3 and/or within the guests. Scope agent results, repositories and Windows activation or update traffic after confirming exact requirements. Exempt tunnel traffic from the appliance SNAT rule. |
 | VMs → Azure platform | TCP 80 and 32526 for WireServer, DNS or IMDS where used | Preserve platform access to `168.63.129.16` and local IMDS `169.254.169.254` where needed. Use RBAC-scoped Run Command for initial administration and validate its required outbound HTTPS path. Keep public SSH, RDP, app and SQL ingress closed. |
 
-`records.p24.test` is the proposed shared app name. VM1 serves its A record. Provision a trusted certificate or lab CA for that name. Azure SQL connections always use the logical server FQDN with certificate validation enabled. Azure SQL public network access stays disabled. [Private Link SQL connection policy](https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview) · [Private endpoint conditional forwarding](https://learn.microsoft.com/en-in/azure/private-link/private-endpoint-dns-integration) · [Azure platform address](https://learn.microsoft.com/en-us/azure/virtual-network/what-is-ip-address-168-63-129-16) · [Run Command prerequisites](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/run-command)
+VM1 serves `vm1.p24.test` for DNS forwarding checks. Azure SQL connections always use the logical server FQDN with certificate validation enabled. Azure SQL public network access stays disabled. [Private Link SQL connection policy](https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview) · [Private endpoint conditional forwarding](https://learn.microsoft.com/en-in/azure/private-link/private-endpoint-dns-integration) · [Azure platform address](https://learn.microsoft.com/en-us/azure/virtual-network/what-is-ip-address-168-63-129-16) · [Run Command prerequisites](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/run-command)
 
 ## 6. Outstanding technical dependencies
 
@@ -144,7 +125,7 @@ Use explicit allow rules, followed by denies where Azure NSG defaults would othe
 | SQL VM data and log | `D2as_v6` has no local temporary disk and supports up to four remote data disks. Propose separate Premium SSD LRS disks for user data and transaction logs, using P4 as the costing placeholder for each. Store `tempdb` on persistent data storage for this small lab with a separate size limit, and reserve disk space for the local backup. Confirm image-provided disks before adding disks, set caching by role, verify filesystem headroom. Added disk count and size require approval. |
 | VPN, capacity and policy | Confirm VpnGw1AZ generation, zone-redundant gateway public IP and current West US 3 availability for the exact SKU. Verify quota for three Standard IPv4s and check applicable Azure Policy, provider registration, and operator permissions for Compute, Network, SQL and Azure Monitor. The supplied 8/10 vCPU preflight leaves two vCPUs of headroom. SKU listings and quota leave subscription deployment eligibility unverified. |
 | SQL PaaS | Microsoft lists 2 vCores and a 1,024 GB maximum for `BC_Gen5_2`, within which the requested 128 GB cap fits. Propose default local compute redundancy for the lab and evaluate LRS backup storage with a short approved PITR retention window. Confirm West US 3 subscription capability separately for compute zone redundancy and backup redundancy. Retain PAYG license-included, Proxy mode and TLS 1.2 minimum. Extra HA/DR features or backup retention need pricing and approval. |
-| Access and monitoring | Choose the Microsoft Entra SQL administrator, a managed identity on VM4 with narrowly scoped database access, least-privilege Run Command operators, and an approved synthetic dataset and Linux-compatible application package. Inventory package and activation endpoints before finalizing allowlists. Use one Log Analytics workspace and targeted Firewall, gateway and SQL diagnostic settings. Verify the available categories and data retention. VM guest telemetry would require the appropriate Azure Monitor Agent and data collection configuration if selected. |
+| Access and monitoring | Choose the Microsoft Entra SQL administrator, a managed identity on VM4 and least-privilege Run Command operators. Inventory package and activation endpoints before finalizing allowlists. Use one Log Analytics workspace and targeted Firewall, gateway and SQL diagnostic settings. Verify the available categories and data retention. VM guest telemetry would require the appropriate Azure Monitor Agent and data collection configuration if selected. |
 
 The two read-only `az vm image show` checks stopped before contacting Azure because the CLI could not open or save `C:\Users\Hallm\.azure\azureProfile.json` in the sandbox. Image minimums, attached image disks, and Marketplace plan fields remain open. The regional preflight supplied in the brief is unchanged as the design input. [Marketplace image metadata](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/cli-ps-findimage) · [Dasv6 disk limits](https://learn.microsoft.com/en-us/azure/virtual-machines/dasv6-dadsv6-series) · [SQL VM storage guidance](https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/performance-guidelines-best-practices-storage) · [SQL vCore limits](https://learn.microsoft.com/en-us/azure/azure-sql/database/resource-limits-vcore-single-databases) · [Local and zone redundancy](https://learn.microsoft.com/en-us/azure/azure-sql/database/high-availability-sla-local-zone-redundancy)
 
@@ -198,9 +179,9 @@ The workspace contains this architecture review. The preflight script and its ra
 | App spoke | 1 | Destination Ubuntu application VM |
 | Data spoke | 2 | SQL private endpoint and a dedicated security subnet for mandatory audit Blob and Key Vault private endpoints |
 
-The baseline has **four VMs**, three Ubuntu and one Windows, using `Standard_D2as_v6`. Azure SQL is a managed database. Keep the two hub-to-spoke peering pairs, gateway transit, dedicated subnet routes and NSGs, one SQL private DNS zone, one DNS forwarding ruleset and one Log Analytics workspace with targeted Azure Monitor diagnostics. The three public IPv4s serve the Azure VPN gateway, the strongSwan appliance for VPN and controlled bootstrap egress, and Azure Firewall for egress. The workload VMs have private NICs, and Azure SQL uses private access. In addition to the diagram and traffic matrix above, enforce resource-scoped operator access, use VM4's managed identity for database reads, and use distinct least-privilege operator identities. [Azure Well-Architected security principles](https://learn.microsoft.com/en-us/azure/well-architected/security/principles)
+The baseline has **four VMs**, three Ubuntu and one Windows, using `Standard_D2as_v6`. Azure SQL is a managed database. Keep the two hub-to-spoke peering pairs, gateway transit, dedicated subnet routes and NSGs, one SQL private DNS zone, one DNS forwarding ruleset and one Log Analytics workspace with targeted Azure Monitor diagnostics. The three public IPv4s serve the Azure VPN gateway, the strongSwan appliance for VPN and controlled bootstrap egress, and Azure Firewall for egress. The workload VMs have private NICs, and Azure SQL uses private access. In addition to the diagram and traffic matrix above, enforce resource-scoped operator access and use distinct least-privilege operator identities. [Azure Well-Architected security principles](https://learn.microsoft.com/en-us/azure/well-architected/security/principles)
 
-Resolve image and Marketplace metadata before setting disk sizes or plan blocks. Review the two optional SQL data/log disks and sizing against the image and synthetic workload. Verify the project and connected address ranges, the approved gateway generation, the partner public IP scope, and DNS and routing behavior at runtime. Establish who will administer SQL, supply the certificate and approve the package/agent egress list. Define Log Analytics ingestion and query access before finalizing monitoring. The baseline uses service diagnostic settings. Private guest monitoring would require a separate review if it adds services. The VPN and private endpoint routing tests remain deployment acceptance checks.
+Resolve image and Marketplace metadata before setting disk sizes or plan blocks. Review the two optional SQL data/log disks and sizing against the VM image and storage requirements. Verify the project and connected address ranges, the approved gateway generation, the partner public IP scope, and DNS and routing behavior at runtime. Establish who will administer SQL and approve the package/agent egress list. Define Log Analytics ingestion and query access before finalizing monitoring. The baseline uses service diagnostic settings. Private guest monitoring would require a separate review if it adds services. The VPN and private endpoint routing tests remain deployment acceptance checks.
 
 ### State and validation access
 

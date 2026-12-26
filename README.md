@@ -2,9 +2,9 @@
 
 ![Project 24 diagram showing the simulated on-premises site, Azure hub and spokes, and site-to-site and point-to-site VPNs](docs/screenshots/JPEG%20image.jpeg)
 
-Terraform configuration for a simulated healthcare hybrid infrastructure lab in West US 3. The simulated site connects to an Azure hub and two spokes through a site-to-site VPN. Application and SQL traffic use private paths and Azure Firewall inspection.
+Terraform configuration for a simulated healthcare hybrid infrastructure lab in West US 3. The simulated site connects to an Azure hub and two spokes through a site-to-site VPN. The network design routes private HTTPS and SQL traffic through Azure Firewall.
 
-The scope is infrastructure provisioning, security, private connectivity, troubleshooting, cost planning and teardown using synthetic workloads. Five Checkov findings remain pending acceptance in the [security risk register](docs/security-risk-register.md).
+The scope is infrastructure provisioning, security, private connectivity, troubleshooting, cost planning and teardown. SQL validation was limited to infrastructure connectivity. Five Checkov findings remain pending acceptance in the [security risk register](docs/security-risk-register.md).
 
 **Status:** Infrastructure deployed, partially validated, and fully torn down on December 22, 2026 (local time). Hybrid DNS remained unresolved.
 

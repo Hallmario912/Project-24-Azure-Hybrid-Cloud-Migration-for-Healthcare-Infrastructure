@@ -100,12 +100,6 @@ variable "sql_vm_disk_luns" {
   }
 }
 
-variable "enable_source_sql_migration" {
-  description = "Enable the temporary VM2-to-Azure SQL import path only during migration."
-  type        = bool
-  default     = false
-}
-
 variable "onprem_https_egress_prefixes" {
   description = "Approved IPv4 CIDRs for on-premises HTTPS dependencies. Empty denies forwarded public HTTPS."
   type        = set(string)
